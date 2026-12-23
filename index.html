@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://hzfuigwtdslpkhihzvsf.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Which one should sign my photos?</title>
+<meta name="description" content="Six ways to sign a photo of the night sky. Pick your favorite, then see what’s hidden in each one.">
+<meta name="author" content="Dr. Aous Abdo">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050607">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="One More Photon">
+<meta property="og:title" content="Which one should sign my photos?">
+<meta property="og:description" content="Six ways to sign a photo of the night sky. Pick your favorite, then see what’s hidden in each one.">
+<meta property="og:url" content="https://aousabdo.github.io/onemorephoton-vote/">
+<meta property="og:image" content="https://aousabdo.github.io/onemorephoton-vote/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Six watermark designs reading Dr. Aous Abdo, onemorephoton.com, each over a photo of the night sky">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="defs">
+  <symbol id="ring" viewBox="0 0 40 40">
+    <path d="M34 20A14 14 0 1 1 20 6" fill="none" stroke="currentColor" stroke-width="3.4"/>
+    <circle class="photon" cx="20" cy="20" r="4.4"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <svg class="ring lit" aria-hidden="true"><use href="#ring"/></svg>
+  <span>One More Photon</span>
+</header>
+
+<main>
+  <section id="vote" aria-labelledby="vote-title">
+    <div class="intro">
+      <h1 id="vote-title">Which one should <em>sign my photos?</em></h1>
+      <p>I’m Dr. Aous Abdo. I photograph the night sky, and one of these six marks is going in the corner of my pictures. Which would you pick?</p>
+      <p class="quiet">One vote each, no sign-up. After you vote you’ll see the results, and what’s hidden in each one.</p>
+    </div>
+
+    <fieldset class="photos">
+      <legend>See them on a different photo</legend>
+      <label><input type="radio" name="photo" value="andromeda"><img src="img/andromeda-thumb.webp" width="240" height="156" alt=""><span>Andromeda</span></label>
+      <label><input type="radio" name="photo" value="rho"><img src="img/rho-thumb.webp" width="240" height="156" alt=""><span>Rho Ophiuchi</span></label>
+      <label><input type="radio" name="photo" value="horsehead"><img src="img/horsehead-thumb.webp" width="240" height="156" alt=""><span>Horsehead</span></label>
+    </fieldset>
+
+    <ol class="grid" id="grid"></ol>
+    <p class="problem" id="problem" role="alert" hidden></p>
+    <noscript><p class="problem">Voting needs JavaScript, which is turned off in this browser.</p></noscript>
+  </section>
+
+  <section id="results" aria-labelledby="results-title" hidden>
+    <div class="intro">
+      <h1 id="results-title" tabindex="-1"></h1>
+      <p id="tally"></p>
+    </div>
+    <ol class="bars" id="bars"></ol>
+    <p class="after">
+      <button type="button" class="button" id="share"><svg class="ring" aria-hidden="true"><use href="#ring"/></svg><span>Send it to a friend</span></button>
+      <button type="button" class="plain" id="change">Change my vote</button>
+    </p>
+
+    <h2 class="section">What’s hidden in them</h2>
+    <div class="stories">
+      <article data-n="1">
+        <img src="img/mark-1.svg" alt="" loading="lazy">
+        <div><h3>The Last O</h3><p>The ring and dot in the last O of my name is the icon from my website: one photon, arriving at the end of a very long trip.</p></div>
+      </article>
+      <article data-n="2">
+        <img src="img/mark-2.svg" alt="" loading="lazy">
+        <div><h3>Vela</h3><p>That line is real data. It’s the gamma-ray pulse of the Vela pulsar, a collapsed star that spins about 11 times a second, as measured by NASA’s Fermi telescope. Its two peaks land on the two A’s in my name.</p></div>
+      </article>
+      <article data-n="3">
+        <img src="img/mark-3.svg" alt="" loading="lazy">
+        <div><h3>The Orbit</h3><p>The oval is the path a pulsar called PSR B1259-63 takes around its star, drawn to its true shape. The line is thickest where the pulsar moves slowest. I was on the Fermi team that discovered its high-energy gamma rays.</p></div>
+      </article>
+      <article data-n="4">
+        <img src="img/mark-4.svg" alt="" loading="lazy">
+        <div><h3>The Signature</h3><p>No secret in this one. It’s signed the way a painter signs a canvas.</p></div>
+      </article>
+      <article data-n="5">
+        <img src="img/mark-5.svg" alt="" loading="lazy">
+        <div><h3>The Setting Circle</h3><p>The dial comes from telescope mounts. Its 24 long marks are the 24 hours of right ascension, the sky’s version of longitude, with a short tick every 10 minutes.</p></div>
+      </article>
+      <article data-n="6">
+        <img src="img/mark-6.svg" alt="" loading="lazy">
+        <div><h3>The Margin Line</h3><p>The quiet one. Magazines often credit a photographer in a single thin line like this, so the picture does the talking.</p></div>
+      </article>
+    </div>
+    <p class="more"><a href="https://onemorephoton.com/">See the photos at onemorephoton.com</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Photos of the Andromeda Galaxy, Rho Ophiuchi and the Horsehead Nebula by Dr. Aous Abdo.</p>
+  <p>This page saves your pick, which link brought you here, and a scrambled code that stops repeat votes. It doesn’t ask for your name or email.</p>
+</footer>
+
+<dialog id="viewer" aria-labelledby="viewer-name">
+  <div class="frame"><img id="viewer-img" alt=""></div>
+  <div class="bar">
+    <button type="button" class="step" id="prev" aria-label="Previous design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="viewer-name"></h2>
+    <button type="button" class="step" id="next" aria-label="Next design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" class="button" id="viewer-vote"><svg class="ring" aria-hidden="true"><use href="#ring"/></svg><span>Vote for this one</span></button>
+    <button type="button" class="plain" id="close">Back to all six</button>
+  </div>
+</dialog>
+</body>
+</html>
