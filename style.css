@@ -19,6 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 a{color:var(--blue);text-underline-offset:.2em}
 a:hover{color:var(--photon)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#viewer-name:focus,#results-title:focus{outline:none}
 [hidden]{display:none!important}
 .defs{position:absolute}
 
