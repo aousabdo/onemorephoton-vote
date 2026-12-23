@@ -38,24 +38,46 @@ h1 em{color:var(--blue)}
 .intro p{margin-top:22px;font-size:clamp(17px,1.6vw,20px);max-width:36em;text-wrap:pretty}
 .intro .quiet{margin-top:12px;color:var(--soft);font-size:16px}
 
+/* two ways to look: on a photo, or just the marks. Both sets of choices keep their place, so nothing jumps. */
+.views{display:contents}
+.how{position:sticky;top:max(10px,env(safe-area-inset-top));z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:3px;max-width:400px;margin-bottom:12px;padding:3px;border:1px solid #4a545e;border-radius:99px;background:#0b0e11}
+.how label{position:relative}
+.how input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.how span{display:grid;place-items:center;min-height:44px;padding:0 8px;border-radius:99px;color:var(--soft);font-weight:600;font-size:16px;white-space:nowrap}
+.how label:hover span{color:var(--paper)}
+.how input:checked+span{background:#1c2c39;color:var(--paper);box-shadow:inset 0 0 0 1px var(--blue)}
+.how input:focus-visible+span{outline:2px solid var(--blue);outline-offset:3px}
+.sets{display:grid}
+.sets fieldset{grid-area:1/1}
+[data-how=photos] .on-plain,[data-how=marks] .on-photos{visibility:hidden}
+.swatch{display:grid;place-items:center;width:100%;height:44px;border-radius:3px;background:#000}
+.swatch .ring{--p:var(--photon)}
+.swatch.white{background:#f6f5f1;color:#0b0d10}
+.swatch.white .ring{--p:#1b78c8}
+
 .photos{border:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:26px;min-width:0}
-.photos legend{padding:0;margin-bottom:12px;color:var(--soft);font-size:15px}
+.photos legend{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .photos label{position:relative;display:flex;flex-direction:column;gap:5px;padding:5px 5px 6px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:13.5px;line-height:1.3;text-align:center}
 .photos label:hover{border-color:#56616c}
 .photos input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .photos img{width:100%;height:44px;object-fit:cover;border-radius:3px}
 .photos label:has(:checked){border-color:var(--blue);background:var(--raised)}
 .photos label:has(:focus-visible){outline:2px solid var(--blue);outline-offset:3px}
+.on-plain{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:560px){
   .photos{display:flex;flex-wrap:wrap}
   .photos label{flex-direction:row;align-items:center;gap:10px;padding:5px 14px 5px 5px;font-size:15px}
-  .photos img{width:52px;height:34px}
+  .photos img,.swatch{width:52px;height:34px}
+  .swatch .ring{width:20px;height:20px}
 }
 @media (min-width:1080px){
   #vote{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:end}
   #vote .intro{padding:52px 0 40px}
   #vote h1{font-size:76px}
-  .photos{padding-bottom:42px}
+  .views{display:block;padding-bottom:42px}
+  .how{position:static;width:max-content}
+  .how span{padding:0 20px}
+  .photos{padding-bottom:0}
   .grid,.problem{grid-column:1/-1}
 }
 
@@ -66,6 +88,19 @@ h1 em{color:var(--blue)}
 .look{display:block;position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;background:var(--raised);border-radius:4px}
 .look img{width:100%;height:100%;object-fit:cover}
 .look span{position:absolute;left:10px;top:10px;padding:5px 11px;border-radius:99px;background:#050607b8;color:var(--paper);font-size:13.5px;line-height:1.4}
+/* just the marks: sized so the six carry the same weight */
+.look .alone{display:none;height:auto;object-fit:fill}
+[data-n="1"] .alone{width:80%}
+[data-n="2"] .alone{width:70%}
+[data-n="3"] .alone{width:74%}
+[data-n="4"] .alone{width:82%}
+[data-n="5"] .alone{width:55%}
+[data-n="6"] .alone{width:90%}
+[data-how=marks] .look{display:grid;place-items:center;background:#000;box-shadow:inset 0 0 0 1px var(--line)}
+[data-how=marks][data-ground=white] .look{background:#f6f5f1;box-shadow:none}
+[data-how=marks] .look .placed,[data-how=marks] .look span{display:none}
+[data-ground=black] .look .black,[data-ground=white] .look .white{display:block}
+[data-how=photos] .look .alone{display:none}
 .card .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px}
 .card h2{font:400 clamp(22px,1.75vw,27px)/1.1 var(--serif);letter-spacing:-.015em}
 .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px 0 14px;border:1px solid #6d7a86;border-radius:99px;font-weight:600;font-size:16px;white-space:nowrap}
@@ -76,6 +111,8 @@ h1 em{color:var(--blue)}
 .mine .button .ring{--p:var(--photon);filter:drop-shadow(0 0 5px var(--glow))}
 .plain{min-height:48px;padding:0 8px;color:var(--soft);text-decoration:underline;text-underline-offset:.25em;text-decoration-color:#5c6670}
 .plain:hover{color:var(--paper)}
+.link{display:block;padding:8px 0;color:var(--blue);text-decoration:underline;text-underline-offset:.2em}
+.link:hover{color:var(--photon)}
 .problem{margin-top:28px;padding:14px 18px;border:1px solid #c98b6a;border-radius:6px;color:#ffd9c4;max-width:40em}
 
 /* results: every vote is one dot */
@@ -115,6 +152,9 @@ dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 dialog::backdrop{background:var(--black)}
 .frame{min-height:0;padding:12px}
 .frame img{width:100%;height:100%;object-fit:contain}
+.frame.black,.frame.white{padding:clamp(20px,6vw,90px)}
+.frame.white{background:#f6f5f1}
+.frame.black img,.frame.white img{max-width:1100px;margin:0 auto}
 .bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:10px 8px;padding:12px var(--edge) calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);max-width:640px;width:100%;margin:0 auto}
 .bar h2{font:400 26px/1.1 var(--serif);text-align:center}
 .bar .button,.bar .plain{grid-column:1/-1}

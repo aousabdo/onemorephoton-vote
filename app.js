@@ -45,9 +45,14 @@
   let photo = load('photo');
   if (!PHOTOS.includes(photo)) { photo = PHOTOS[Math.floor(Math.random() * PHOTOS.length)]; save('photo', photo); }
 
-  const asked = (new URLSearchParams(location.search).get('from') || '').toLowerCase();
+  const params = new URLSearchParams(location.search);
+  const asked = (params.get('from') || '').toLowerCase();
   if (SOURCES.includes(asked)) save('from', asked);
   const source = load('from') || 'link';
+
+  // Two ways to look: 'photos', or 'marks' on their own. A link ending in ?show=marks opens on the marks.
+  let how = params.get('show') === 'marks' ? 'marks' : 'photos', ground = 'black';
+  const behind = () => (how === 'marks' ? ground : photo); // what the voter was looking at, saved with the vote
 
   let mine = null, busy = false, viewing = 0, open = true, timer = 0, shown = -1, landed = {};
 
@@ -68,12 +73,15 @@
 
   /* ---- choosing ---- */
   const src = (n, kind) => `img/${photo}-${n}-${kind}.webp`;
+  const mark = (n, on) => `img/mark-${n}${on === 'white' ? '-dark' : ''}.svg`;
   const ringed = (label) => `<svg class="ring" aria-hidden="true"><use href="#ring"/></svg><span>${label}</span>`;
 
   $('grid').innerHTML = order.map((n, i) => `
     <li class="card" data-n="${n}">
-      <button type="button" class="look" aria-label="See ${NAMES[n]} on the whole photo">
-        <img src="${src(n, 'close')}" width="960" height="640" alt="${LOOKS[n]}"${i > 2 ? ' loading="lazy"' : ''}>
+      <button type="button" class="look">
+        <img class="placed" src="${src(n, 'close')}" width="960" height="640" alt="${LOOKS[n]}"${i > 2 || how === 'marks' ? ' loading="lazy"' : ''}>
+        <img class="alone black" src="${mark(n, 'black')}" alt="${LOOKS[n]}" loading="lazy">
+        <img class="alone white" src="${mark(n, 'white')}" alt="${LOOKS[n]}" loading="lazy">
         <span>Whole photo</span>
       </button>
       <div class="row"><h2>${NAMES[n]}</h2><button type="button" class="button" aria-label="Vote for ${NAMES[n]}">${ringed('Vote for this one')}</button></div>
@@ -84,25 +92,43 @@
     c.querySelector('.button').onclick = (e) => vote(Number(c.dataset.n), e.currentTarget);
   });
 
-  document.querySelectorAll('input[name=photo]').forEach((r) => {
-    r.checked = r.value === photo;
-    r.onchange = () => {
-      photo = r.value; save('photo', photo);
-      cards.forEach((c) => { c.querySelector('img').src = src(c.dataset.n, 'close'); });
-    };
+  const choice = (name, now, then) => document.querySelectorAll(`input[name=${name}]`).forEach((r) => {
+    r.checked = r.value === now;
+    r.onchange = () => then(r.value);
   });
+  choice('photo', photo, (v) => {
+    photo = v; save('photo', photo);
+    cards.forEach((c) => { c.querySelector('.placed').src = src(c.dataset.n, 'close'); });
+  });
+  choice('how', how, (v) => { how = v; dress(); });
+  choice('ground', ground, (v) => { ground = v; dress(); });
+
+  const warm = {};
+  const fetchMarks = (on) => { if (!warm[on]) warm[on] = order.map((n) => Object.assign(new Image(), { src: mark(n, on) })); };
+  function dress() {
+    Object.assign($('vote').dataset, { how, ground });
+    cards.forEach((c) => {
+      c.querySelector('.look').setAttribute('aria-label', `See ${NAMES[c.dataset.n]} ${how === 'marks' ? 'larger' : 'on the whole photo'}`);
+    });
+    if (how === 'marks') { fetchMarks('black'); fetchMarks('white'); }
+  }
+  dress();
+  addEventListener('load', () => setTimeout(fetchMarks, 1000, 'black')); // so the switch is instant
 
   function show(i) {
     viewing = (i + order.length) % order.length;
     const n = order[viewing];
-    $('viewer-img').src = src(n, 'full');
-    $('viewer-img').alt = LOOKS[n] + ', in the corner of the whole photo';
+    const alone = how === 'marks';
+    $('viewer').querySelector('.frame').className = alone ? `frame ${ground}` : 'frame';
+    $('viewer-img').src = alone ? mark(n, ground) : src(n, 'full');
+    $('viewer-img').alt = LOOKS[n] + (alone ? '' : ', in the corner of the whole photo');
     $('viewer-name').textContent = NAMES[n];
     if (!$('viewer').open) $('viewer').showModal();
   }
   $('prev').onclick = () => show(viewing - 1);
   $('next').onclick = () => show(viewing + 1);
   $('close').onclick = () => $('viewer').close();
+  $('viewer').onclose = () => $('viewer-img').removeAttribute('src');
   $('viewer').onkeydown = (e) => {
     if (e.key === 'ArrowLeft') show(viewing - 1);
     if (e.key === 'ArrowRight') show(viewing + 1);
@@ -118,7 +144,7 @@
     button.setAttribute('aria-busy', 'true');
     const settle = () => { label.textContent = was; button.removeAttribute('aria-busy'); };
     try {
-      const s = await call('cast_vote', { p_voter: voter, p_choice: n, p_source: source, p_slot: order.indexOf(n) + 1, p_photo: photo });
+      const s = await call('cast_vote', { p_voter: voter, p_choice: n, p_source: source, p_slot: order.indexOf(n) + 1, p_photo: behind() });
       if ($('viewer').open) $('viewer').close();
       settle();
       results(s, true);
@@ -165,6 +191,8 @@
       c.querySelector('.button').setAttribute('aria-label', (is ? 'Your vote: ' : 'Vote for ') + NAMES[c.dataset.n]);
     });
     $('change').hidden = !open || !mine;
+    $('before').hidden = !!mine;
+    $('voted').hidden = !mine;
     $('vote').hidden = true;
     $('results').hidden = false;
     if (fresh) { scrollTo(0, 0); title.focus({ preventScroll: true }); }
@@ -180,11 +208,20 @@
     } catch { /* the next refresh will catch up */ }
   }
 
-  $('change').onclick = () => {
+  function backToSix() {
     clearInterval(timer);
     $('results').hidden = true;
     $('vote').hidden = false;
     scrollTo(0, 0);
+  }
+  $('change').onclick = backToSix;
+  $('back').onclick = () => {
+    $('vote').hidden = true;
+    $('results').hidden = false;
+    scrollTo(0, 0);
+    $('results-title').focus({ preventScroll: true });
+    timer = setInterval(refresh, 30000);
+    refresh();
   };
 
   $('share').onclick = async (e) => {
@@ -197,8 +234,10 @@
     setTimeout(() => { label.textContent = 'Send it to a friend'; }, 4000);
   };
 
-  // Returning voters go straight to the results.
+  // Returning voters go straight to the results, unless they are looking at the marks on their own.
   call('poll_state', { p_voter: voter }).then((s) => {
-    if (s.results) results(s, false);
+    if (!s.results) return;
+    results(s, false);
+    if (how === 'marks' && s.open) backToSix();
   }).catch(() => { /* they can still vote; a failed vote says so */ });
 })();
